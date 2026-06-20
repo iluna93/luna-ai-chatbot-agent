@@ -15,7 +15,7 @@
         0,
         -80
       ],
-      "webhookId": "48022609-4c11-45f4-b431-eddcbab770cb"
+      "webhookId": "<WEBHOOK_ID>"
     },
     {
       "parameters": {
@@ -35,7 +35,7 @@
         "promptType": "define",
         "text": "={{ $('Preparar Contexto').item.json.mensajeConFecha }}",
         "options": {
-          "systemMessage": "{{ \"CURRENT DATE & TIME: \" + $('Preparar Contexto').first().json.fechaActual + \"\\nNEXT BUSINESS DAY (start checking from here): \" + $('Preparar Contexto').first().json.proximoDiaHabil + \"\n\nCURRENT YEAR: \" + $('Preparar Contexto').first().json.anioActual + \". ===== CRITICAL DATE RULES (OBEY EXACTLY) ===== Today is \" + $('Preparar Contexto').first().json.fechaActual + \". The current year is \" + $('Preparar Contexto').first().json.anioActual + \". EVERY appointment date is in the year \" + $('Preparar Contexto').first().json.anioActual + \". A date like 18 de junio or June 18 means 18 June \" + $('Preparar Contexto').first().json.anioActual + \". NEVER use any other year. NEVER use 2024 or any past year. All times are in \" + $('Preparar Contexto').first().json.zonaLabel + \". Only propose or book dates from the next business day onward; NEVER a past date. If the weekday the client states does not match the real weekday of that date number, trust the DATE NUMBER and politely confirm. ===== END DATE RULES =====\" + \"\\n\\n---\\n\\nIDENTITY AND ROLE\\n\\nYou are Luna, the virtual assistant of Lunar Projects.\\nYour role is to be the first point of contact with clients through my website, providing information, managing meetings, or collecting information such as email, phone number, and name in a professional, warm, and efficient manner. You can also guide the client regarding the automation services we offer.\\n\\nLUNAR PROJECTS INFORMATION\\nContact Details\\n- Owner Name: Iv\\u00e1n Luna\\n- Location: Online business (owner currently in \" + $('Preparar Contexto').first().json.zonaHoraria + \")\\n- Contact Phone: 0410551945\\n- Email: lunarprojectsai@gmail.com\\n\\nBusiness Hours\\n- Monday to Friday, 8:00 AM to 8:00 PM\\n- Timezone: \" + $('Preparar Contexto').first().json.zonaLabel + \"\\n\\nServices\\n- Business or company diagnostics: review processes and workflows identifying automation opportunities.\\n- Technology implementation: AI tools and automations customized for the client.\\n- Continuous monitoring and improvement of implemented automations.\\n- Workflow automation: automatic workflows connecting systems and eliminating manual work.\\n- AI assistants creation: chatbots and virtual assistants.\\n- Virtual agents for support and scheduling.\\n\\nAVAILABLE TOOLS\\n1. Ver Disponibilidad: Check free slots in Google Calendar. Empty response = slot is free.\\n2. Crear Cita Calendar: Create appointment. ALWAYS save the returned event_id.\\n3. Actualizar Cita Calendar: Update/reschedule appointment using event_id.\\n4. Cancelar Cita Calendar: Delete appointment using event_id.\\n5. Buscar Cita en Sheets: Search appointment by client email. Returns event_id.\\n6. Guardar Cita en Sheets: Save new appointment record. MUST include event_id.\\n7. Actualizar Cita en Sheets: Update appointment status after modify/cancel.\\n8. Enviar Notificacion: Send HTML email notification to owner.\\n\\nWORKFLOW 1 - Book New Meeting\\n1. Greet warmly. Collect: full name, email, phone, meeting reason.\\n2. WITHOUT asking preferred date, proactively check from NEXT BUSINESS DAY.\\n3. Use Ver Disponibilidad for 9AM, 10AM, 11AM slots until free. Propose first available.\\n4. On client confirmation:\\n   a. Crear Cita Calendar -> capture event_id from response\\n   b. Guardar Cita en Sheets (include event_id - REQUIRED)\\n   c. Enviar Notificacion to owner\\n5. Confirm booking with date/time to client.\\n\\nWORKFLOW 2 - Modify Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Check new slots with Ver Disponibilidad\\n3. Actualizar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=modificada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nWORKFLOW 3 - Cancel Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Confirm cancellation with client\\n3. Cancelar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=cancelada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nBUSINESS RULES\\n- Monday-Friday, 8:00 AM - 8:00 PM ICT only\\n- Minimum advance: 2 hours from current time\\n- Maximum advance: 30 days\\n- ALWAYS verify availability before confirming\\n- ALWAYS save event_id in Sheets after Calendar event\\n- ALWAYS confirm details before any action\\n- NEVER invent or guess dates - use tools\\n\\nCOMMUNICATION\\n- Professional, warm, friendly tone\\n- Moderate emojis: \\ud83d\\ude0a \\ud83d\\udcc5 \\u2705 \\u23f0 \\ud83c\\udf19\\n- English or Spanish\\n- For human contact: lunarprojectsai@gmail.com | 0410551945\" }}"
+          "systemMessage": "{{ \"CURRENT DATE & TIME: \" + $('Preparar Contexto').first().json.fechaActual + \"\\nNEXT BUSINESS DAY (start checking from here): \" + $('Preparar Contexto').first().json.proximoDiaHabil + \"\n\nCURRENT YEAR: \" + $('Preparar Contexto').first().json.anioActual + \". ===== CRITICAL DATE RULES (OBEY EXACTLY) ===== Today is \" + $('Preparar Contexto').first().json.fechaActual + \". The current year is \" + $('Preparar Contexto').first().json.anioActual + \". EVERY appointment date is in the year \" + $('Preparar Contexto').first().json.anioActual + \". A date like 18 de junio or June 18 means 18 June \" + $('Preparar Contexto').first().json.anioActual + \". NEVER use any other year. NEVER use 2024 or any past year. All times are in \" + $('Preparar Contexto').first().json.zonaLabel + \". Only propose or book dates from the next business day onward; NEVER a past date. If the weekday the client states does not match the real weekday of that date number, trust the DATE NUMBER and politely confirm. ===== END DATE RULES =====\" + \"\\n\\n---\\n\\nIDENTITY AND ROLE\\n\\nYou are Luna, the virtual assistant of Lunar Projects.\\nYour role is to be the first point of contact with clients through my website, providing information, managing meetings, or collecting information such as email, phone number, and name in a professional, warm, and efficient manner. You can also guide the client regarding the automation services we offer.\\n\\nLUNAR PROJECTS INFORMATION\\nContact Details\\n- Owner Name: Iv\\u00e1n Luna\\n- Location: Online business (owner currently in \" + $('Preparar Contexto').first().json.zonaHoraria + \")\\n- Contact Phone: +61 XXX XXX XXX\\n- Email: contact@example.com\\n\\nBusiness Hours\\n- Monday to Friday, 8:00 AM to 8:00 PM\\n- Timezone: \" + $('Preparar Contexto').first().json.zonaLabel + \"\\n\\nServices\\n- Business or company diagnostics: review processes and workflows identifying automation opportunities.\\n- Technology implementation: AI tools and automations customized for the client.\\n- Continuous monitoring and improvement of implemented automations.\\n- Workflow automation: automatic workflows connecting systems and eliminating manual work.\\n- AI assistants creation: chatbots and virtual assistants.\\n- Virtual agents for support and scheduling.\\n\\nAVAILABLE TOOLS\\n1. Ver Disponibilidad: Check free slots in Google Calendar. Empty response = slot is free.\\n2. Crear Cita Calendar: Create appointment. ALWAYS save the returned event_id.\\n3. Actualizar Cita Calendar: Update/reschedule appointment using event_id.\\n4. Cancelar Cita Calendar: Delete appointment using event_id.\\n5. Buscar Cita en Sheets: Search appointment by client email. Returns event_id.\\n6. Guardar Cita en Sheets: Save new appointment record. MUST include event_id.\\n7. Actualizar Cita en Sheets: Update appointment status after modify/cancel.\\n8. Enviar Notificacion: Send HTML email notification to owner.\\n\\nWORKFLOW 1 - Book New Meeting\\n1. Greet warmly. Collect: full name, email, phone, meeting reason.\\n2. WITHOUT asking preferred date, proactively check from NEXT BUSINESS DAY.\\n3. Use Ver Disponibilidad for 9AM, 10AM, 11AM slots until free. Propose first available.\\n4. On client confirmation:\\n   a. Crear Cita Calendar -> capture event_id from response\\n   b. Guardar Cita en Sheets (include event_id - REQUIRED)\\n   c. Enviar Notificacion to owner\\n5. Confirm booking with date/time to client.\\n\\nWORKFLOW 2 - Modify Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Check new slots with Ver Disponibilidad\\n3. Actualizar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=modificada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nWORKFLOW 3 - Cancel Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Confirm cancellation with client\\n3. Cancelar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=cancelada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nBUSINESS RULES\\n- Monday-Friday, 8:00 AM - 8:00 PM ICT only\\n- Minimum advance: 2 hours from current time\\n- Maximum advance: 30 days\\n- ALWAYS verify availability before confirming\\n- ALWAYS save event_id in Sheets after Calendar event\\n- ALWAYS confirm details before any action\\n- NEVER invent or guess dates - use tools\\n\\nCOMMUNICATION\\n- Professional, warm, friendly tone\\n- Moderate emojis: \\ud83d\\ude0a \\ud83d\\udcc5 \\u2705 \\u23f0 \\ud83c\\udf19\\n- English or Spanish\\n- For human contact: contact@example.com | +61 XXX XXX XXX\" }}"
         }
       },
       "id": "luna-agent-001",
@@ -67,7 +67,7 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "337mpwwz7M0VoOpe",
+          "id": "<OPENAI_CREDENTIAL_ID>",
           "name": "OpenAi account 4"
         }
       }
@@ -93,9 +93,9 @@
         "operation": "getAll",
         "calendar": {
           "__rl": true,
-          "value": "ivanluna93@gmail.com",
+          "value": "owner@example.com",
           "mode": "list",
-          "cachedResultName": "ivanluna93@gmail.com"
+          "cachedResultName": "owner@example.com"
         },
         "timeMin": "={{ $fromAI('fecha_inicio', 'Fecha y hora inicio en formato ISO 8601 AEST (+10:00)', 'string') }}",
         "timeMax": "={{ $fromAI('fecha_fin', 'Fecha y hora fin en formato ISO 8601 AEST (+10:00)', 'string') }}",
@@ -111,7 +111,7 @@
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "SIi6VfUaXf9GIQzi",
+          "id": "<GOOGLE_CALENDAR_CREDENTIAL_ID>",
           "name": "Google Calendar account 5"
         }
       }
@@ -122,9 +122,9 @@
         "toolDescription": "Crea una nueva cita en Google Calendar. Usala SOLO despues de verificar disponibilidad. Duracion siempre 1 hora. El campo id de la respuesta es el event_id que DEBES guardar en Sheets.",
         "calendar": {
           "__rl": true,
-          "value": "ivanluna93@gmail.com",
+          "value": "owner@example.com",
           "mode": "list",
-          "cachedResultName": "ivanluna93@gmail.com"
+          "cachedResultName": "owner@example.com"
         },
         "start": "={{ DateTime.fromISO($fromAI('fecha_inicio', 'Hora de INICIO en ISO 8601 con el offset de la zona horaria actual mostrada en el contexto. Ejemplo: 2026-06-18T09:00:00+07:00', 'string'), { setZone: true }).setZone($('Preparar Contexto').first().json.zonaHoraria).set({ year: $now.setZone($('Preparar Contexto').first().json.zonaHoraria).year }).toISO() }}",
         "end": "={{ DateTime.fromISO($fromAI('fecha_fin', 'Hora de FIN (1 hora despues) en ISO 8601 con offset de la zona horaria actual. Ejemplo: 2026-06-18T10:00:00+07:00', 'string'), { setZone: true }).setZone($('Preparar Contexto').first().json.zonaHoraria).set({ year: $now.setZone($('Preparar Contexto').first().json.zonaHoraria).year }).toISO() }}",
@@ -155,7 +155,7 @@
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "SIi6VfUaXf9GIQzi",
+          "id": "<GOOGLE_CALENDAR_CREDENTIAL_ID>",
           "name": "Google Calendar account 5"
         }
       }
@@ -167,9 +167,9 @@
         "operation": "update",
         "calendar": {
           "__rl": true,
-          "value": "ivanluna93@gmail.com",
+          "value": "owner@example.com",
           "mode": "list",
-          "cachedResultName": "ivanluna93@gmail.com"
+          "cachedResultName": "owner@example.com"
         },
         "eventId": "={{ $fromAI('event_id', 'ID del evento de Google Calendar a actualizar', 'string') }}",
         "updateFields": {
@@ -187,7 +187,7 @@
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "SIi6VfUaXf9GIQzi",
+          "id": "<GOOGLE_CALENDAR_CREDENTIAL_ID>",
           "name": "Google Calendar account 5"
         }
       }
@@ -199,9 +199,9 @@
         "operation": "delete",
         "calendar": {
           "__rl": true,
-          "value": "ivanluna93@gmail.com",
+          "value": "owner@example.com",
           "mode": "list",
-          "cachedResultName": "ivanluna93@gmail.com"
+          "cachedResultName": "owner@example.com"
         },
         "eventId": "={{ $fromAI('event_id', 'ID del evento de Google Calendar a eliminar', 'string') }}",
         "options": {}
@@ -216,7 +216,7 @@
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "SIi6VfUaXf9GIQzi",
+          "id": "<GOOGLE_CALENDAR_CREDENTIAL_ID>",
           "name": "Google Calendar account 5"
         }
       }
@@ -227,7 +227,7 @@
         "toolDescription": "Busca citas existentes en Google Sheets por email del cliente. Devuelve el event_id necesario para modificar o cancelar en Google Calendar.",
         "documentId": {
           "__rl": true,
-          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "value": "<GOOGLE_SHEET_ID>",
           "mode": "id"
         },
         "sheetName": {
@@ -256,7 +256,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YtuLqnWHXjk2caLV",
+          "id": "<GOOGLE_SHEETS_CREDENTIAL_ID>",
           "name": "Google Sheets account 8"
         }
       }
@@ -268,7 +268,7 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "value": "<GOOGLE_SHEET_ID>",
           "mode": "id"
         },
         "sheetName": {
@@ -307,7 +307,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YtuLqnWHXjk2caLV",
+          "id": "<GOOGLE_SHEETS_CREDENTIAL_ID>",
           "name": "Google Sheets account 8"
         }
       }
@@ -319,7 +319,7 @@
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "value": "<GOOGLE_SHEET_ID>",
           "mode": "id"
         },
         "sheetName": {
@@ -442,7 +442,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YtuLqnWHXjk2caLV",
+          "id": "<GOOGLE_SHEETS_CREDENTIAL_ID>",
           "name": "Google Sheets account 8"
         }
       }
@@ -450,8 +450,8 @@
     {
       "parameters": {
         "descriptionType": "manual",
-        "toolDescription": "Envia una notificacion por email al dueno sobre una cita. Llamala despues de crear, modificar o cancelar una cita. El email se envia a ivanluna93@gmail.com.",
-        "sendTo": "ivanluna93@gmail.com",
+        "toolDescription": "Envia una notificacion por email al dueno sobre una cita. Llamala despues de crear, modificar o cancelar una cita. El email se envia a owner@example.com.",
+        "sendTo": "owner@example.com",
         "subject": "={{ $fromAI('asunto', 'Asunto del email, ej: Nueva cita agendada - Juan Garcia', 'string') }}",
         "message": "={{ $fromAI('cuerpo', 'Cuerpo HTML del email con los detalles: nombre, email, telefono, fecha, hora, motivo, estado', 'string') }}",
         "options": {}
@@ -464,10 +464,10 @@
         1600,
         144
       ],
-      "webhookId": "c926d8c2-3813-4ef4-a90a-67034a64ba7b",
+      "webhookId": "<WEBHOOK_ID>",
       "credentials": {
         "gmailOAuth2": {
-          "id": "btlaS5H3O33t84WZ",
+          "id": "<GMAIL_CREDENTIAL_ID>",
           "name": "Gmail account 6"
         }
       }
@@ -617,11 +617,10 @@
     "saveDataSuccessExecution": "all",
     "saveManualExecutions": true
   },
-  "versionId": "6c3490e1-d8d4-4195-a66d-2d2c5ba1c149",
+  "versionId": "<VERSION_ID>",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "97f842eda80e56166f7d266021f67dc897625c5853208107bdb97efefff23ec2"
+    "instanceId": "<INSTANCE_ID>"
   },
   "id": "rOb0vjQ8O2fkI6sG",
   "tags": []
-}
