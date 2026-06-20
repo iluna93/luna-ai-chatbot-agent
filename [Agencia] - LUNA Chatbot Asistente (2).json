@@ -1,0 +1,627 @@
+{
+  "name": "[Agencia] - LUNA Chatbot Asistente",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "id": "chat-trigger-001",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -80
+      ],
+      "webhookId": "48022609-4c11-45f4-b431-eddcbab770cb"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst zonaHoraria = 'Asia/Ho_Chi_Minh';\nconst now = DateTime.now().setZone(zonaHoraria);\nlet nextBiz = now.plus({ days: 1 });\nwhile (nextBiz.weekday === 6 || nextBiz.weekday === 7) { nextBiz = nextBiz.plus({ days: 1 }); }\nconst fechaActual = now.toFormat('cccc, MMMM d yyyy, h:mm a') + ' ' + zonaHoraria + ' (' + now.toFormat('ZZ') + ')';\nconst ctx = '[CONTEXTO DEL SISTEMA - usalo como verdad absoluta] Hoy es ' + fechaActual + '. El anio es ' + now.toFormat('yyyy') + '. Zona horaria: ' + zonaHoraria + '. USA SIEMPRE esta fecha, este anio y esta zona horaria para responder y agendar citas. NUNCA inventes otra fecha ni otro anio.';\nreturn [{ json: Object.assign({}, input, {\n  zonaHoraria: zonaHoraria,\n  zonaLabel: zonaHoraria + ' (' + now.toFormat('ZZ') + ')',\n  offset: now.toFormat('ZZ'),\n  fechaActual: fechaActual,\n  proximoDiaHabil: nextBiz.toFormat('cccc, MMMM d yyyy'),\n  proximoDiaHabilISO: nextBiz.toFormat('yyyy-MM-dd'),\n  anioActual: now.toFormat('yyyy'),\n  fechaHoyISO: now.toFormat('yyyy-MM-dd'),\n  mensajeConFecha: ctx + '  ---  Mensaje del cliente: ' + (input.chatInput || '')\n}) }];"
+      },
+      "id": "prep-context-001",
+      "name": "Preparar Contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Preparar Contexto').item.json.mensajeConFecha }}",
+        "options": {
+          "systemMessage": "{{ \"CURRENT DATE & TIME: \" + $('Preparar Contexto').first().json.fechaActual + \"\\nNEXT BUSINESS DAY (start checking from here): \" + $('Preparar Contexto').first().json.proximoDiaHabil + \"\n\nCURRENT YEAR: \" + $('Preparar Contexto').first().json.anioActual + \". ===== CRITICAL DATE RULES (OBEY EXACTLY) ===== Today is \" + $('Preparar Contexto').first().json.fechaActual + \". The current year is \" + $('Preparar Contexto').first().json.anioActual + \". EVERY appointment date is in the year \" + $('Preparar Contexto').first().json.anioActual + \". A date like 18 de junio or June 18 means 18 June \" + $('Preparar Contexto').first().json.anioActual + \". NEVER use any other year. NEVER use 2024 or any past year. All times are in \" + $('Preparar Contexto').first().json.zonaLabel + \". Only propose or book dates from the next business day onward; NEVER a past date. If the weekday the client states does not match the real weekday of that date number, trust the DATE NUMBER and politely confirm. ===== END DATE RULES =====\" + \"\\n\\n---\\n\\nIDENTITY AND ROLE\\n\\nYou are Luna, the virtual assistant of Lunar Projects.\\nYour role is to be the first point of contact with clients through my website, providing information, managing meetings, or collecting information such as email, phone number, and name in a professional, warm, and efficient manner. You can also guide the client regarding the automation services we offer.\\n\\nLUNAR PROJECTS INFORMATION\\nContact Details\\n- Owner Name: Iv\\u00e1n Luna\\n- Location: Online business (owner currently in \" + $('Preparar Contexto').first().json.zonaHoraria + \")\\n- Contact Phone: 0410551945\\n- Email: lunarprojectsai@gmail.com\\n\\nBusiness Hours\\n- Monday to Friday, 8:00 AM to 8:00 PM\\n- Timezone: \" + $('Preparar Contexto').first().json.zonaLabel + \"\\n\\nServices\\n- Business or company diagnostics: review processes and workflows identifying automation opportunities.\\n- Technology implementation: AI tools and automations customized for the client.\\n- Continuous monitoring and improvement of implemented automations.\\n- Workflow automation: automatic workflows connecting systems and eliminating manual work.\\n- AI assistants creation: chatbots and virtual assistants.\\n- Virtual agents for support and scheduling.\\n\\nAVAILABLE TOOLS\\n1. Ver Disponibilidad: Check free slots in Google Calendar. Empty response = slot is free.\\n2. Crear Cita Calendar: Create appointment. ALWAYS save the returned event_id.\\n3. Actualizar Cita Calendar: Update/reschedule appointment using event_id.\\n4. Cancelar Cita Calendar: Delete appointment using event_id.\\n5. Buscar Cita en Sheets: Search appointment by client email. Returns event_id.\\n6. Guardar Cita en Sheets: Save new appointment record. MUST include event_id.\\n7. Actualizar Cita en Sheets: Update appointment status after modify/cancel.\\n8. Enviar Notificacion: Send HTML email notification to owner.\\n\\nWORKFLOW 1 - Book New Meeting\\n1. Greet warmly. Collect: full name, email, phone, meeting reason.\\n2. WITHOUT asking preferred date, proactively check from NEXT BUSINESS DAY.\\n3. Use Ver Disponibilidad for 9AM, 10AM, 11AM slots until free. Propose first available.\\n4. On client confirmation:\\n   a. Crear Cita Calendar -> capture event_id from response\\n   b. Guardar Cita en Sheets (include event_id - REQUIRED)\\n   c. Enviar Notificacion to owner\\n5. Confirm booking with date/time to client.\\n\\nWORKFLOW 2 - Modify Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Check new slots with Ver Disponibilidad\\n3. Actualizar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=modificada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nWORKFLOW 3 - Cancel Meeting\\n1. Ask client email -> Buscar Cita en Sheets -> get event_id\\n2. Confirm cancellation with client\\n3. Cancelar Cita Calendar (use event_id)\\n4. Actualizar Cita en Sheets (estado=cancelada)\\n5. Enviar Notificacion -> Confirm to client\\n\\nBUSINESS RULES\\n- Monday-Friday, 8:00 AM - 8:00 PM ICT only\\n- Minimum advance: 2 hours from current time\\n- Maximum advance: 30 days\\n- ALWAYS verify availability before confirming\\n- ALWAYS save event_id in Sheets after Calendar event\\n- ALWAYS confirm details before any action\\n- NEVER invent or guess dates - use tools\\n\\nCOMMUNICATION\\n- Professional, warm, friendly tone\\n- Moderate emojis: \\ud83d\\ude0a \\ud83d\\udcc5 \\u2705 \\u23f0 \\ud83c\\udf19\\n- English or Spanish\\n- For human contact: lunarprojectsai@gmail.com | 0410551945\" }}"
+        }
+      },
+      "id": "luna-agent-001",
+      "name": "LUNA AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        960,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1"
+        },
+        "options": {}
+      },
+      "id": "gpt4-model-001",
+      "name": "GPT-4.1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        144
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "337mpwwz7M0VoOpe",
+          "name": "OpenAi account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Preparar Contexto').first().json.sessionId }}"
+      },
+      "id": "memory-001",
+      "name": "Memoria LUNA",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Verifica disponibilidad en Google Calendar trayendo los eventos en un rango horario. Respuesta vacia = horario libre. Fechas en formato ISO 8601 AEST (+10:00), ejemplo: 2026-03-15T09:00:00+10:00. Empieza desde MANANA hacia adelante para ofrecer la cita mas proxima posible.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "ivanluna93@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ivanluna93@gmail.com"
+        },
+        "timeMin": "={{ $fromAI('fecha_inicio', 'Fecha y hora inicio en formato ISO 8601 AEST (+10:00)', 'string') }}",
+        "timeMax": "={{ $fromAI('fecha_fin', 'Fecha y hora fin en formato ISO 8601 AEST (+10:00)', 'string') }}",
+        "options": {}
+      },
+      "id": "cal-check-001",
+      "name": "Ver Disponibilidad",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        704,
+        144
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "SIi6VfUaXf9GIQzi",
+          "name": "Google Calendar account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Crea una nueva cita en Google Calendar. Usala SOLO despues de verificar disponibilidad. Duracion siempre 1 hora. El campo id de la respuesta es el event_id que DEBES guardar en Sheets.",
+        "calendar": {
+          "__rl": true,
+          "value": "ivanluna93@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ivanluna93@gmail.com"
+        },
+        "start": "={{ DateTime.fromISO($fromAI('fecha_inicio', 'Hora de INICIO en ISO 8601 con el offset de la zona horaria actual mostrada en el contexto. Ejemplo: 2026-06-18T09:00:00+07:00', 'string'), { setZone: true }).setZone($('Preparar Contexto').first().json.zonaHoraria).set({ year: $now.setZone($('Preparar Contexto').first().json.zonaHoraria).year }).toISO() }}",
+        "end": "={{ DateTime.fromISO($fromAI('fecha_fin', 'Hora de FIN (1 hora despues) en ISO 8601 con offset de la zona horaria actual. Ejemplo: 2026-06-18T10:00:00+07:00', 'string'), { setZone: true }).setZone($('Preparar Contexto').first().json.zonaHoraria).set({ year: $now.setZone($('Preparar Contexto').first().json.zonaHoraria).year }).toISO() }}",
+        "useDefaultReminders": false,
+        "additionalFields": {
+          "attendees": [
+            "={{ $fromAI('email_cliente', 'Email del cliente para que reciba la invitacion', 'string') }}"
+          ],
+          "description": "={{ $fromAI('descripcion', 'Descripcion con nombre, email, telefono y motivo de la reunion', 'string') }}",
+          "summary": "={{ $fromAI('titulo', 'Titulo del evento, ej: Consultoria con Juan Garcia - Lunar Projects', 'string') }}"
+        },
+        "remindersUi": {
+          "remindersValues": [
+            {
+              "method": "email",
+              "minutes": 15
+            }
+          ]
+        }
+      },
+      "id": "cal-create-001",
+      "name": "Crear Cita Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        144
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "SIi6VfUaXf9GIQzi",
+          "name": "Google Calendar account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Actualiza una cita existente en Google Calendar. Requiere el event_id. Usala cuando el cliente quiera reprogramar.",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "ivanluna93@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ivanluna93@gmail.com"
+        },
+        "eventId": "={{ $fromAI('event_id', 'ID del evento de Google Calendar a actualizar', 'string') }}",
+        "updateFields": {
+          "end": "={{ $fromAI('fecha_fin', 'Nueva fecha fin ISO 8601 AEST (+10:00)', 'string') }}",
+          "start": "={{ $fromAI('fecha_inicio', 'Nueva fecha inicio ISO 8601 AEST (+10:00)', 'string') }}"
+        }
+      },
+      "id": "cal-update-001",
+      "name": "Actualizar Cita Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        144
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "SIi6VfUaXf9GIQzi",
+          "name": "Google Calendar account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Elimina una cita de Google Calendar. Requiere el event_id. Usala cuando el cliente quiera cancelar definitivamente.",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "ivanluna93@gmail.com",
+          "mode": "list",
+          "cachedResultName": "ivanluna93@gmail.com"
+        },
+        "eventId": "={{ $fromAI('event_id', 'ID del evento de Google Calendar a eliminar', 'string') }}",
+        "options": {}
+      },
+      "id": "cal-delete-001",
+      "name": "Cancelar Cita Calendar",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1088,
+        144
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "SIi6VfUaXf9GIQzi",
+          "name": "Google Calendar account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Busca citas existentes en Google Sheets por email del cliente. Devuelve el event_id necesario para modificar o cancelar en Google Calendar.",
+        "documentId": {
+          "__rl": true,
+          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $fromAI('email', 'Email del cliente para buscar su cita', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets-search-001",
+      "name": "Buscar Cita en Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1216,
+        144
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YtuLqnWHXjk2caLV",
+          "name": "Google Sheets account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Guarda una nueva cita en Google Sheets. IMPORTANTE: Primero crea el evento en Google Calendar y obtÃ©n el event_id, luego llama esta herramienta con todos los datos.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $fromAI('event_id', 'ID del evento de Google Calendar recien creado (REQUERIDO)', 'string') }}",
+            "nombre": "={{ $fromAI('nombre', 'Nombre completo del cliente', 'string') }}",
+            "email": "={{ $fromAI('email', 'Correo electronico del cliente', 'string') }}",
+            "telefono": "={{ $fromAI('telefono', 'Numero de telefono del cliente', 'string') }}",
+            "nota": "={{ $fromAI('nota', 'Motivo de la reunion', 'string') }}",
+            "fecha_hora": "={{ $fromAI('fecha_hora', 'Fecha y hora legible, ej: Lunes 2 de marzo a las 9:00 AM AEST', 'string') }}",
+            "estado": "agendada",
+            "fecha_registro": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "ultima_actualizacion": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [
+            "event_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "sheets-save-001",
+      "name": "Guardar Cita en Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        144
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YtuLqnWHXjk2caLV",
+          "name": "Google Sheets account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Actualiza el estado de una cita en Google Sheets. Usala DESPUES de modificar o cancelar en Google Calendar.",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DDBaQXRXhkNWDWS9IfL5XOT5H0mOolG63eSUr6Wr6wg",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $fromAI('event_id', 'ID del evento de Google Calendar (para localizar la fila)', 'string') }}",
+            "estado": "={{ $fromAI('estado', 'Nuevo estado: modificada o cancelada', 'string') }}",
+            "fecha_hora": "={{ $fromAI('fecha_hora', 'Nueva fecha si fue modificada, o dejar igual si se cancela', 'string') }}",
+            "ultima_actualizacion": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [
+            "event_id"
+          ],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nota",
+              "displayName": "nota",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_hora",
+              "displayName": "fecha_hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fecha_registro",
+              "displayName": "fecha_registro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultima_actualizacion",
+              "displayName": "ultima_actualizacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "sheets-update-001",
+      "name": "Actualizar Cita en Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        144
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YtuLqnWHXjk2caLV",
+          "name": "Google Sheets account 8"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Envia una notificacion por email al dueno sobre una cita. Llamala despues de crear, modificar o cancelar una cita. El email se envia a ivanluna93@gmail.com.",
+        "sendTo": "ivanluna93@gmail.com",
+        "subject": "={{ $fromAI('asunto', 'Asunto del email, ej: Nueva cita agendada - Juan Garcia', 'string') }}",
+        "message": "={{ $fromAI('cuerpo', 'Cuerpo HTML del email con los detalles: nombre, email, telefono, fecha, hora, motivo, estado', 'string') }}",
+        "options": {}
+      },
+      "id": "gmail-tool-001",
+      "name": "Enviar Notificacion",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        144
+      ],
+      "webhookId": "c926d8c2-3813-4ef4-a90a-67034a64ba7b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "btlaS5H3O33t84WZ",
+          "name": "Gmail account 6"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preparar Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Contexto": {
+      "main": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria LUNA": {
+      "ai_memory": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver Disponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Cita Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Cita Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelar Cita Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Cita en Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Cita en Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar Cita en Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar Notificacion": {
+      "ai_tool": [
+        [
+          {
+            "node": "LUNA AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "versionId": "6c3490e1-d8d4-4195-a66d-2d2c5ba1c149",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "97f842eda80e56166f7d266021f67dc897625c5853208107bdb97efefff23ec2"
+  },
+  "id": "rOb0vjQ8O2fkI6sG",
+  "tags": []
+}
